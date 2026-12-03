@@ -190,7 +190,7 @@
     </Camera>
 
     <!-- goBILDA SKU: 3122-0004-0001, Calibrated by Ethan Doak, 2026.5.13 using 3DF Zephyr -->
-    <Camera vid="0xC45" pid="0x366">
+    <Camera vid="0x0C45" pid="0x6366">
         <Calibration
             size="1280, 800"
             focalLength="908.758f, 908.758f"
