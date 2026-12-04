@@ -524,7 +524,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
 
     private void initializeDevices()
     {
-        Wheels.InitializeChassisTeleop(HIGH_SPEED_DRIVE, LOW_SPEED_DRIVE, ROTATE_SPEED_DRIVE);
+        Wheels.InitializeChassisTeleop(BeethovenHardware.Drive.HIGH_SPEED, BeethovenHardware.Drive.LOW_SPEED, BeethovenHardware.Drive.ROTATE_SPEED);
 
         IggyTheIntake.Initialize();
         LarryTheLauncher.Initialize();
