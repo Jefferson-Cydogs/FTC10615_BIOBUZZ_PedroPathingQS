@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.cydogs.components.FlowerRampServo;
 import org.firstinspires.ftc.teamcode.cydogs.components.FlowerScoringServo;
 import org.firstinspires.ftc.teamcode.cydogs.components.FlowerSlider;
 import org.firstinspires.ftc.teamcode.cydogs.components.Intake;
+import org.firstinspires.ftc.teamcode.cydogs.components.LaunchGate;
 import org.firstinspires.ftc.teamcode.cydogs.components.Launcher;
 import org.firstinspires.ftc.teamcode.cydogs.components.LauncherSizeServo;
 import org.firstinspires.ftc.teamcode.cydogs.components.LoaderServo;
@@ -30,10 +31,6 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
  */
 public abstract class BioBuzzTeleop extends LinearOpMode {
 
-    // Drive speeds passed to the chassis for teleop (0 to 1). Change them here.
-    private static final double HIGH_SPEED_DRIVE = 0.95;   // right stick (fast movement)
-    private static final double LOW_SPEED_DRIVE = 0.3;    // left stick (slow, precise movement)
-    private static final double ROTATE_SPEED_DRIVE = 0.6; // trigger rotation
 
     // How far a trigger must be pulled to count as "pressed"
     private static final double TRIGGER_THRESHOLD = 0.4;
@@ -58,6 +55,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
     private Intake IggyTheIntake;
     private Launcher LarryTheLauncher;
     private LoaderServo LanceTheLoaderServo;
+    private LaunchGate GretaTheLaunchGate;
     private LauncherSizeServo LauncherSize;
     private FlowerRampServo FlowerRamp;
     private FlowerSlider FrankTheFlowerSlider;
@@ -99,6 +97,9 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
     private int feedPulseCount = 0;
     private String feedStatus = "IDLE";
 
+    // Shot waiting for the launch gate to finish opening before the loader pushes the ball
+    private boolean shotPending = false;
+
 
 
     protected BioBuzzTeleop(TagSight.Alliance alliance)
@@ -130,7 +131,8 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
             manageSensorPass();
             manageMoveToLauncher();
 
-            // Returns the loader servo to Load once a launch has been held long enough
+            // Opens the gate / fires a waiting shot, then returns the loader to Load when its hold is up
+            manageShot();
             LanceTheLoaderServo.Update();
             LarryTheLauncher.Update();
             isLauncherAtSpeed = LarryTheLauncher.IsLauncherAtSpeed();
@@ -142,6 +144,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
                 telemetry.addData("launcher target %:", LarryTheLauncher.GetTargetLaunchPercent());
                 telemetry.addData("launcher actual %:", LarryTheLauncher.GetLaunchVelocityPercent());
                 telemetry.addData("is launcher at speed:", isLauncherAtSpeed);
+                telemetry.addData("launch gate:", GretaTheLaunchGate.GetStatus());
                 //telemetry.addData("launcher size servo:", String.format("%.2f", LauncherSize.GetPosition()));
                 //telemetry.addData("launch sensing", sensingStatus());
                 //telemetry.addData("feed assist", feedStatus);
@@ -199,7 +202,9 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
        Left bumper (hold)     moveToLauncherMotor reverse (never blocked)
        Triangle               Launcher on
        Cross (X)              Launcher off
-       Circle (one push)      Loader goes to Launch, then right back to Load
+       Circle (one push)      Shoot: launch gate opens (0.1 s wait only if it was closed), then the
+                              loader goes to Launch and right back to Load. The gate closes 3 s
+                              after the last shot.
        D-pad left             Launcher size: Pollen (also pauses size sensing for 5 seconds)
        D-pad right            Launcher size: Nectar (also pauses size sensing for 5 seconds)
        D-pad up               Flower ramp up
@@ -308,9 +313,10 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
             myTurret.search3();
         }
 
-        // ----- Load to launch: one push of circle = Launch position, then back to Load -----
+        // ----- Shoot: one push of circle opens the gate; manageShot() fires once it is open -----
         if(gamepad2.circleWasPressed()) {
-            LanceTheLoaderServo.LaunchOnce();
+            GretaTheLaunchGate.OpenForShot();   // restarts the gate's 3 s hold even if already open
+            shotPending = true;
         }
     }
 
@@ -453,6 +459,21 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         }
     }
 
+    /**
+     * Runs the launch gate and fires a waiting shot. A circle press opens the gate (or keeps it
+     * open) and sets shotPending. As soon as the gate is fully open, the loader pushes the ball.
+     * If the gate was already open, that happens in the same loop as the press (no delay).
+     */
+    private void manageShot()
+    {
+        GretaTheLaunchGate.Update();
+
+        if (shotPending && GretaTheLaunchGate.IsOpen()) {
+            LanceTheLoaderServo.LaunchOnce();   // ignored if a push is already in progress
+            shotPending = false;
+        }
+    }
+
     /** True when the driver has sensing on AND no manual-override pause is running (size sensing only). */
     private boolean isSizeSensingActive()
     {
@@ -486,6 +507,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         IggyTheIntake = new Intake(this);
         LarryTheLauncher = new Launcher(this);
         LanceTheLoaderServo = new LoaderServo(this);
+        GretaTheLaunchGate = new LaunchGate(this);
         // FrankTheFlowerSlider = new FlowerSlider(this);
         // FinnTheFlowerScoringServo = new FlowerScoringServo(this);
         myTurret = new Aimer(this, alliance);
@@ -507,6 +529,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         IggyTheIntake.Initialize();
         LarryTheLauncher.Initialize();
         LanceTheLoaderServo.Initialize();
+        GretaTheLaunchGate.Initialize();
         LauncherSize.Initialize();
         FlowerRamp.Initialize();
         moveToLauncherMotor.Initialize();
@@ -525,6 +548,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
     {
         // The loader no longer gets Load() every loop, so start it in the Load position.
         LanceTheLoaderServo.Load();
+        GretaTheLaunchGate.Close();
         LauncherSize.SetPollen();
     }
 }

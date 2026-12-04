@@ -123,6 +123,27 @@ public final class BeethovenHardware {
 
         public static final double LAUNCH_HOLD_SECONDS = 0.3;
     }
+    // ------------------------------------------------------------------
+    // Launch gate: blocks balls from reaching the launcher until a shot (LaunchGate.java)
+    // ------------------------------------------------------------------
+    public static final class LaunchGate {
+        private LaunchGate() {}
+
+        public static final String NAME = "LaunchGateServo"; // PLACEHOLDER: change to match the robot configuration
+        public static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
+
+        public static final double MIN_POSITION = 0.0;   // PLACEHOLDER: narrow once the safe range is known
+        public static final double MAX_POSITION = 1.0;   // PLACEHOLDER
+        public static final double CLOSED_POSITION = 0.4; // PLACEHOLDER: tune on the robot
+        public static final double OPEN_POSITION = 0.6;   // PLACEHOLDER: tune on the robot
+        public static final double STARTING_POSITION = CLOSED_POSITION;
+
+        // Wait after commanding the gate open (from closed) before the loader pushes the ball
+        public static final double OPEN_DELAY_SECONDS = 0.1;
+        // How long the gate stays open after the most recent shot, then it closes
+        public static final double OPEN_HOLD_SECONDS = 3.0;
+    }
+
 
     public static final class FlowerRamp {
         private FlowerRamp(){}
