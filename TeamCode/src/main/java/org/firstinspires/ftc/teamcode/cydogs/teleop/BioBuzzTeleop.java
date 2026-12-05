@@ -130,6 +130,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
             manageManipulatorControls();
             manageSensorPass();
             manageMoveToLauncher();
+            flingyMag.Update();   // pollen count LEDs (reads on its own timer, even with sensors OFF)
 
             // Opens the gate / fires a waiting shot, then returns the loader to Load when its hold is up
             manageShot();
@@ -145,6 +146,9 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
                 telemetry.addData("launcher actual %:", LarryTheLauncher.GetLaunchVelocityPercent());
                 telemetry.addData("is launcher at speed:", isLauncherAtSpeed);
                 telemetry.addData("launch gate:", GretaTheLaunchGate.GetStatus());
+                telemetry.addData("magazine:", flingyMag.GetMagazineStatus());
+                //telemetry.addData("camera box widths:", flingyMag.GetCameraBlockWidths());   // for tuning SINGLE_BALL_WIDTH_PX
+                //telemetry.addData("count pass ms:", flingyMag.GetLastCountPassMs());
                 //telemetry.addData("launcher size servo:", String.format("%.2f", LauncherSize.GetPosition()));
                 //telemetry.addData("launch sensing", sensingStatus());
                 //telemetry.addData("feed assist", feedStatus);
@@ -209,6 +213,9 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
        D-pad right            Launcher size: Nectar (also pauses size sensing for 5 seconds)
        D-pad up               Flower ramp up
        D-pad down             Flower ramp down
+
+     Pollen count LEDs [1][2]: blue/off = 1, green/off = 2, green/blue = 3, green/green = 4,
+     red/red = nectar inside or 5 balls. Always on, even with sensors OFF.
 
      With sensors ON and no bumper held: if a ball is in the Next spot and none at Launch, the
      move-to-launcher motor pulses 0.1 s at a time (checking the sensors between pulses) until
@@ -538,7 +545,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         localizer.setPose(new Pose(0, 0));
         localizer.update();
 
-        // FlingyMag has no Initialize(); its sensors are ready once constructed.
+        // FlingyMag has no Initialize(); its sensors, camera and LEDs are ready once constructed.
 
         // FrankTheFlowerSlider.Initialize();
         // FinnTheFlowerScoringServo.Initialize();
