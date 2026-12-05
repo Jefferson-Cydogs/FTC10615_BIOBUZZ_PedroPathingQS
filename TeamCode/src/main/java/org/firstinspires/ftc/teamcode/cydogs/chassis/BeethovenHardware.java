@@ -132,10 +132,10 @@ public final class BeethovenHardware {
         public static final String NAME = "LaunchGate"; // PLACEHOLDER: change to match the robot configuration
         public static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
 
-        public static final double MIN_POSITION = 0.0;   // PLACEHOLDER: narrow once the safe range is known
-        public static final double MAX_POSITION = 1.0;   // PLACEHOLDER
-        public static final double CLOSED_POSITION = 0.4; // PLACEHOLDER: tune on the robot
-        public static final double OPEN_POSITION = 0.6;   // PLACEHOLDER: tune on the robot
+        public static final double MIN_POSITION = 0.2;   // PLACEHOLDER: narrow once the safe range is known
+        public static final double MAX_POSITION = 0.6;   // PLACEHOLDER
+        public static final double CLOSED_POSITION = 0.5; // PLACEHOLDER: tune on the robot
+        public static final double OPEN_POSITION = 0.3;   // PLACEHOLDER: tune on the robot
         public static final double STARTING_POSITION = CLOSED_POSITION;
 
         // Wait after commanding the gate open (from closed) before the loader pushes the ball
@@ -230,10 +230,7 @@ public final class BeethovenHardware {
         public static final double OPEN_POSITION = 0.8;
     }
 
-    // ------------------------------------------------------------------
-    // Vision
-    // ------------------------------------------------------------------
-    /** HuskyLens color tracking for pollen and nectar (BallTracker.java). */
+    /** HuskyLens counting balls between the intake and the first mover (FlingyMag.java). */
     public static final class HuskyLens {
         private HuskyLens() {}
 
@@ -249,6 +246,14 @@ public final class BeethovenHardware {
         public static final int CENTER_X = 160;
 
         public static final double READ_INTERVAL_MS = 50;
+
+
+        // Ball counting in the camera view (FlingyMag). Touching balls of one color merge into one
+        // box, so the count is box width / one ball's width. Measure with the "camera box widths"
+        // telemetry line: put ONE pollen in the view and copy the width here.
+        public static final double SINGLE_BALL_WIDTH_PX = 60; // PLACEHOLDER: measure on the robot
+        public static final int MIN_BLOCK_WIDTH_PX = 15;      // smaller boxes are ignored as specks. Tune.
+        public static final int MAX_BALLS_IN_VIEW = 3;        // the spot between intake and first mover holds 3
     }
 
     /** AprilTag webcam (TagSight.java). */
@@ -268,6 +273,15 @@ public final class BeethovenHardware {
         public static final String INTAKE_SENSOR_RIGHT_NAME = "IntakeSensorRight";
         public static final String INTAKE_SENSOR_LEFT_NAME  = "IntakeSensorLeft";
         public static final String LAUNCHER_SENSOR_NAME     = "LauncherSensor";
+
+
+        // Pollen count LEDs: [LED 1][LED 2]. See FlingyMag for the color code.
+        public static final String COUNT_LED_1_NAME = "LauncherSpeedLED"; // PLACEHOLDER: match the robot configuration
+        public static final String COUNT_LED_2_NAME = "TurretTargetLED"; // PLACEHOLDER: match the robot configuration
+
+        public static final double COUNT_INTERVAL_SECONDS = 0.25; // how often the count reads all sensors + camera
+        public static final int MATCHING_READS = 2;               // same result this many times in a row before the LEDs change
+        public static final int MAX_BALLS = 4;                    // more than this inside = error (both LEDs red)
     }
 
 }
