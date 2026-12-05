@@ -68,6 +68,12 @@ public class LaunchGate extends BaseServo {
         holdTimer.reset();   // another shot inside the hold time starts the count over
     }
 
+    public void OpenWithoutTimer()
+    {
+        SetPosition(BeethovenHardware.LaunchGate.OPEN_POSITION);
+        state = State.OPEN;
+    }
+
     /** Call every loop. Finishes the opening wait and closes the gate when the hold time is up. */
     public void Update()
     {

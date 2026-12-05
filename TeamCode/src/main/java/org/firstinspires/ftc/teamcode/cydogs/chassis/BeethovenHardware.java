@@ -129,7 +129,7 @@ public final class BeethovenHardware {
     public static final class LaunchGate {
         private LaunchGate() {}
 
-        public static final String NAME = "LaunchGateServo"; // PLACEHOLDER: change to match the robot configuration
+        public static final String NAME = "LaunchGate"; // PLACEHOLDER: change to match the robot configuration
         public static final Servo.Direction DIRECTION = Servo.Direction.FORWARD;
 
         public static final double MIN_POSITION = 0.0;   // PLACEHOLDER: narrow once the safe range is known
