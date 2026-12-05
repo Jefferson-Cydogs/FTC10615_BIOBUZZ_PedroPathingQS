@@ -276,8 +276,8 @@ public final class BeethovenHardware {
 
 
         // Pollen count LEDs: [LED 1][LED 2]. See FlingyMag for the color code.
-        public static final String COUNT_LED_1_NAME = "PollenCountLED1"; // PLACEHOLDER: match the robot configuration
-        public static final String COUNT_LED_2_NAME = "PollenCountLED2"; // PLACEHOLDER: match the robot configuration
+        public static final String COUNT_LED_1_NAME = "LauncherSpeedLED"; // PLACEHOLDER: match the robot configuration
+        public static final String COUNT_LED_2_NAME = "TurretTargetLED"; // PLACEHOLDER: match the robot configuration
 
         public static final double COUNT_INTERVAL_SECONDS = 0.25; // how often the count reads all sensors + camera
         public static final int MATCHING_READS = 2;               // same result this many times in a row before the LEDs change
