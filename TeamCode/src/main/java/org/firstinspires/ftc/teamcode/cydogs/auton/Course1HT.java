@@ -72,21 +72,21 @@ public abstract class Course1HT extends LinearOpMode {
     private static final double TIP_LOOK_DEGREES = 180.0 + 30.0;
 
     // Poses (all shared poses are copied from Course 1, which is field-tuned)
-    private final Pose Start = poseFactory.of(35.5, 9.8125, 270);
-    private final Pose Shoot1 = poseFactory.of(28.5, 15, 232); //heading was 235
+    private final Pose Start = poseFactory.of(60.25, 9.8125, 270);
+    private final Pose Shoot1 = poseFactory.of(56, 15, 270); //heading was 235
     private final Pose GardenApproach = poseFactory.of(28, 9.25, 180); //y was 8.75
     private final Pose GardenApproachControl1 = poseFactory.of(35, 20, 0);
     private final Pose GardenCollect = poseFactory.of(12.4, 9, 190); //y was 8.75, h 180
-    private final Pose Shoot2 = poseFactory.of(28.5, 126.5, 123);
-    private final Pose Shoot2Control1 = poseFactory.of(50, 96, 0);
+    private final Pose Shoot2 = poseFactory.of(59.5, 126.5, 90);
+    private final Pose Shoot2Control1 = poseFactory.of(24, 96, 0);
     private final Pose FlowerApproach = poseFactory.of(49, 115, 90);
     private final Pose FlowerCollect = poseFactory.of(49, 124.15, 90);
     private final Pose FlowerCollectShake = poseFactory.of(49.5, 124.5, 85);
-    private final Pose Shoot3 = poseFactory.of(28.5, 126.5, 123);
+    private final Pose Shoot3 = poseFactory.of(59.5, 126.5, 90);
     private final Pose ParkA = poseFactory.of(12, 120, 0);   // the current park pose
     private final Pose ParkAControl1 = poseFactory.of(48, 120, 0);
     private final Pose ParkB = poseFactory.of(12, 94.5, 0);   // alternate coordinates
-    private final Pose ParkBControl1 = poseFactory.of(48, 85, 0);
+    private final Pose ParkBControl1 = poseFactory.of(48, 96, 0);
     // Tail B only: bend point for the long curve up the left side from Shoot1 to FlowerApproach
     private final Pose FlowerApproachBadControl1 = poseFactory.of(6, 72, 0);
     // FLOWER_NUDGE_INCHES back from FlowerCollect, along the line toward FlowerApproach
