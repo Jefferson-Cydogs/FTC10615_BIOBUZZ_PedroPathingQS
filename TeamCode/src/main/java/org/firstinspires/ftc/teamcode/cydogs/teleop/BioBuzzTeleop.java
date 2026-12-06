@@ -128,13 +128,16 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
             Wheels.OptimizedTeleopDrive();
             manageDriverControls();
             manageManipulatorControls();
+
+            // Opens the gate / fires a waiting shot, then returns the loader to Load when its hold is up.
+            // Runs BEFORE manageMoveToLauncher() so the feeder stops in the same loop the flipper goes up.
+            manageShot();
+            LanceTheLoaderServo.Update();
+
             manageSensorPass();
             manageMoveToLauncher();
             flingyMag.Update();   // pollen count LEDs (reads on its own timer, even with sensors OFF)
 
-            // Opens the gate / fires a waiting shot, then returns the loader to Load when its hold is up
-            manageShot();
-            LanceTheLoaderServo.Update();
             LarryTheLauncher.Update();
             isLauncherAtSpeed = LarryTheLauncher.IsLauncherAtSpeed();
             feedTurretPose();
@@ -203,7 +206,9 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
        Right trigger (hold)   Intake in
        Left trigger (hold)    Intake backwards
        Right bumper (hold)    moveToLauncherMotor forward (blocked while a ball is at launch, sensors ON)
-       Left bumper (hold)     moveToLauncherMotor reverse (never blocked)
+       Left bumper (hold)     moveToLauncherMotor reverse
+                              Both bumpers are ignored while the flipper (loader) is up, even with
+                              sensors OFF: the feeder is always off during a launch push.
        Triangle               Launcher on
        Cross (X)              Launcher off
        Circle (one push)      Shoot: launch gate opens (0.1 s wait only if it was closed), then the
@@ -223,13 +228,13 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
     */
     private void manageDriverControls()
     {
-     /*   if(gamepad1.dpadUpWasPressed()) {
+        if(gamepad1.dpadUpWasPressed()) {
             LarryTheLauncher.IncreaseLaunchPercent();
         }
         else if(gamepad1.dpadDownWasPressed()) {
             LarryTheLauncher.DecreaseLaunchPercent();
         }
-*/
+
         // ----- Sensors switch: left = off, right = on -----
         if(gamepad1.dpadLeftWasPressed()) {
             launchSensingOn = false;
@@ -378,8 +383,9 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
 
     /**
      * Decides the move-to-launcher motor power every loop.
+     *   Flipper up:            always OFF, no matter what (sensors on or off, any bumper).
      *   Sensors OFF:           plain manual (right bumper forward, left bumper reverse).
-     *   Left bumper:           reverse, never blocked.
+     *   Left bumper:           reverse (only blocked while the flipper is up).
      *   Right bumper:          forward, unless a ball is at the launch spot (then blocked).
      *   No bumper:             auto-feed in 0.1 s pulses while a ball is in Next and none at Launch.
      */
@@ -388,6 +394,14 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         double now = currentTimer.seconds();
         boolean forward = gamepad2.right_bumper;
         boolean reverse = gamepad2.left_bumper;
+
+        // ----- Flipper up: feeder off, no matter what the manipulator does -----
+        if (LanceTheLoaderServo.IsLaunching()) {
+            feedPulsing = false;   // also cuts off an auto-feed pulse that was running
+            moveToLauncherMotor.SetPower(0);
+            feedStatus = "BLOCKED - flipper up";
+            return;
+        }
 
         // ----- Sensors off: fully manual -----
         if (!launchSensingOn) {
@@ -406,7 +420,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
             return;
         }
 
-        // ----- Manual reverse: always allowed -----
+        // ----- Manual reverse: allowed (the flipper check above already ran) -----
         if (reverse) {
             feedPulsing = false;
             moveToLauncherMotor.SetPower(-BeethovenHardware.MoveToLauncher.RUN_POWER);
@@ -443,11 +457,6 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         }
 
         moveToLauncherMotor.SetPower(0);
-
-        if (LanceTheLoaderServo.IsLaunching()) {
-            feedStatus = "WAITING - loader launching";
-            return;
-        }
 
         if (!launchSpotOccupied && nextSpotOccupied) {
             if (feedPulseCount >= MAX_FEED_PULSES) {
