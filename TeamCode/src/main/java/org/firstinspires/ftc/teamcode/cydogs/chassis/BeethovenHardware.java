@@ -134,8 +134,8 @@ public final class BeethovenHardware {
 
         public static final double MIN_POSITION = 0.2;   // PLACEHOLDER: narrow once the safe range is known
         public static final double MAX_POSITION = 0.6;   // PLACEHOLDER
-        public static final double CLOSED_POSITION = 0.49; // PLACEHOLDER: tune on the robot
-        public static final double OPEN_POSITION = 0.35;   // PLACEHOLDER: tune on the robot
+        public static final double CLOSED_POSITION = 0.44; // PLACEHOLDER: tune on the robot
+        public static final double OPEN_POSITION = 0.33;   // PLACEHOLDER: tune on the robot
         public static final double STARTING_POSITION = CLOSED_POSITION;
 
         // Wait after commanding the gate open (from closed) before the loader pushes the ball
