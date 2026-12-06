@@ -97,8 +97,8 @@ public final class BeethovenHardware {
         public static final double MAX_TICKS_PER_SECOND = (MOTOR_RPM / 60) * MOTOR_TICKS_PER_REV;
 
         // Launch speed as a fraction of top speed, and the size of one D-pad adjustment
-        public static final double LAUNCH_PERCENT = 0.45;
-        public static final double LAUNCH_DISTANT_PERCENT = 0.46;
+        public static final double LAUNCH_PERCENT = 0.46;
+        public static final double LAUNCH_DISTANT_PERCENT = 0.47;
         public static final double NECTAR_LAUNCH_PERCENT = 0.46;
         public static final double PERCENT_STEP = 0.01;
 
@@ -134,14 +134,14 @@ public final class BeethovenHardware {
 
         public static final double MIN_POSITION = 0.2;   // PLACEHOLDER: narrow once the safe range is known
         public static final double MAX_POSITION = 0.6;   // PLACEHOLDER
-        public static final double CLOSED_POSITION = 0.5; // PLACEHOLDER: tune on the robot
-        public static final double OPEN_POSITION = 0.3;   // PLACEHOLDER: tune on the robot
+        public static final double CLOSED_POSITION = 0.49; // PLACEHOLDER: tune on the robot
+        public static final double OPEN_POSITION = 0.35;   // PLACEHOLDER: tune on the robot
         public static final double STARTING_POSITION = CLOSED_POSITION;
 
         // Wait after commanding the gate open (from closed) before the loader pushes the ball
         public static final double OPEN_DELAY_SECONDS = 0.1;
         // How long the gate stays open after the most recent shot, then it closes
-        public static final double OPEN_HOLD_SECONDS = 3.0;
+        public static final double OPEN_HOLD_SECONDS = 2.0;
     }
 
 
@@ -262,8 +262,8 @@ public final class BeethovenHardware {
 
         public static final String NAME = "Webcam 1";
 
-        public static final int FRAME_WIDTH = 800;
-        public static final int FRAME_HEIGHT = 600;
+        public static final int FRAME_WIDTH = 1280;
+        public static final int FRAME_HEIGHT = 800;
     }
 
     /** Color/distance sensors that identify the elements in the magazine (FlingyMag.java). */
