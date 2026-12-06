@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.cydogs.chassis.BeethovenHardware;
 import org.firstinspires.ftc.teamcode.cydogs.components.Intake;
 import org.firstinspires.ftc.teamcode.cydogs.components.Launcher;
+import org.firstinspires.ftc.teamcode.cydogs.components.LaunchGate;
 import org.firstinspires.ftc.teamcode.cydogs.components.LauncherSizeServo;
 import org.firstinspires.ftc.teamcode.cydogs.components.LoaderServo;
 import org.firstinspires.ftc.teamcode.cydogs.components.MoveToLauncherMotor;
@@ -73,6 +74,8 @@ public class AutoSkills {
 
     private LauncherSizeServo launcherSize;
     private Launcher launcher;
+
+    private LaunchGate gate;
     private LoaderServo loader;
     private MoveToLauncherMotor moveToLauncher;
     private Intake intake;
@@ -88,6 +91,7 @@ public class AutoSkills {
     public void initialize() {
         launcherSize = new LauncherSizeServo(opMode);
         launcher = new Launcher(opMode);
+        gate = new LaunchGate(opMode);
         loader = new LoaderServo(opMode);
         moveToLauncher = new MoveToLauncherMotor(opMode);
         intake = new Intake(opMode);
@@ -123,6 +127,18 @@ public class AutoSkills {
         if (aimer == null) {
             aimer = new Aimer(opMode, alliance);
         }
+    }
+
+    private Command openGate() {
+        return sequential(
+                instant(() -> gate.OpenWithoutTimer())
+        );
+    }
+
+    private Command closeGate() {
+        return sequential(
+                instant(() -> gate.Close())
+        );
     }
 
     /** Wait until flywheel is ready, or give up after timeout. */
@@ -323,8 +339,9 @@ public class AutoSkills {
     public Command shootFourPollen() {
         return sequential(
                 instant(() -> launcher.StartLauncher()),
+                openGate(),
+                waitMs(100),
                 waitLauncherReady(),
-                //waitMs(250),
 
                 // Ball 1 — already at the popper
                 popOnce(),
@@ -346,7 +363,8 @@ public class AutoSkills {
                 // Ball 4
                 popOnce(),
 
-                stopShootingHardware()
+                stopShootingHardware(),
+                closeGate()
         );
     }
 
