@@ -134,8 +134,8 @@ public final class BeethovenHardware {
 
         public static final double MIN_POSITION = 0.2;   // PLACEHOLDER: narrow once the safe range is known
         public static final double MAX_POSITION = 0.6;   // PLACEHOLDER
-        public static final double CLOSED_POSITION = 0.44; // PLACEHOLDER: tune on the robot
-        public static final double OPEN_POSITION = 0.33;   // PLACEHOLDER: tune on the robot
+        public static final double CLOSED_POSITION = 0.46; // PLACEHOLDER: tune on the robot
+        public static final double OPEN_POSITION = 0.36;   // PLACEHOLDER: tune on the robot
         public static final double STARTING_POSITION = CLOSED_POSITION;
 
         // Wait after commanding the gate open (from closed) before the loader pushes the ball
@@ -212,7 +212,7 @@ public final class BeethovenHardware {
 
         public static final String NAME = "MoveToLauncherMotor";
         public static final DcMotorSimple.Direction DIRECTION = DcMotorSimple.Direction.REVERSE;
-        public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.FLOAT;
+        public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.BRAKE;
         public static final double RUN_POWER = 0.75; // power while a bumper is held in BioBuzzTeleop (negative for reverse)
     }
 
