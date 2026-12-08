@@ -97,12 +97,14 @@ public class AutoSkills {
         intake = new Intake(opMode);
         flingyMag = new FlingyMag(opMode);
         flowerRamp = new FlowerRampServo(opMode);
+        gate = new LaunchGate(opMode);
 
         launcherSize.Initialize();
         launcherSize.SetPollen();
         launcher.Initialize();
         loader.Initialize();
         moveToLauncher.Initialize();
+        gate.Initialize();
         intake.Initialize();
         flowerRamp.Initialize();   // if BaseServo uses Initialize() like your other servos
         flowerRamp.MoveUp();       // start raised for auto
