@@ -36,7 +36,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
  * Recommended order:
  *     F -> P -> D only if needed -> I only if needed
  */
-@Disabled
+//@Disabled
 @TeleOp(
         name = "Flywheel PIDF Tuner - Gamepad + Dashboard",
         group = "Tuning"
@@ -433,21 +433,21 @@ public class FlywheelPIDFTunerGamepad extends LinearOpMode {
             case F:
                 switch (selectedStepSize) {
                     case FINE:
-                        return 0.005;
+                        return 0.0001;
                     case MEDIUM:
-                        return 0.05;
+                        return 0.005;
                     case COARSE:
-                        return 0.5;
+                        return 0.05;
                 }
                 break;
             case P:
                 switch (selectedStepSize) {
                     case FINE:
-                        return 0.02;
+                        return 0.1;
                     case MEDIUM:
-                        return 0.10;
+                        return 1;
                     case COARSE:
-                        return 0.50;
+                        return 5;
                 }
                 break;
             case D:

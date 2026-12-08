@@ -7,7 +7,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Disabled
-@TeleOp
+@TeleOp(
+        name = "Motor Max RPM Reader",
+        group = "Tuning"
+)
 public class MotorRPMReader extends LinearOpMode {
 
     private DcMotor motor;
