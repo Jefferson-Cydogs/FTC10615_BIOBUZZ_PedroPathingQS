@@ -83,23 +83,23 @@ public final class BeethovenHardware {
         public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.FLOAT;
 
         // PIDF values for specific Launcher motor, calculated via code
-        public static final double MOTOR_PIDF_kP = 75; //Indiana's value was 65
+        public static final double MOTOR_PIDF_kP = 75.5; //Indiana's value was 65
         public static final double MOTOR_PIDF_kI = 0;
         public static final double MOTOR_PIDF_kD = 0;
-        public static final double MOTOR_PIDF_kF = 13.675; //Indiana's value was 13.19168
+        public static final double MOTOR_PIDF_kF = 13.399; //Indiana's value was 13.19168, most recent 13.675
 
         // Specs for typical launcher motor: GoBILDA 5203 Series Yellow Jacket 312 RPM, 537.7 PPR
         //    Without gearbox, theoretical 6,000RPM, empirical needs to be calculated.
         //    PPR = Ticks/second is always 28 at the motor shaft for goBILDA Yellow Jacket motors
         // Max velocity = (RPM / 60) * ticks per rev
-        public static final double MOTOR_RPM = 5300; //Calculated with code for specific motor
+        public static final double MOTOR_RPM = 5200; //Calculated with code for specific motor
         public static final double MOTOR_TICKS_PER_REV = 28;
         public static final double MAX_TICKS_PER_SECOND = (MOTOR_RPM / 60) * MOTOR_TICKS_PER_REV;
 
         // Launch speed as a fraction of top speed, and the size of one D-pad adjustment
-        public static final double LAUNCH_PERCENT = 0.46;
-        public static final double LAUNCH_DISTANT_PERCENT = 0.47;
-        public static final double NECTAR_LAUNCH_PERCENT = 0.46;
+        public static final double LAUNCH_PERCENT = 0.47;
+        public static final double LAUNCH_DISTANT_PERCENT = 0.48;
+        public static final double NECTAR_LAUNCH_PERCENT = 0.47;
         public static final double PERCENT_STEP = 0.01;
 
         // Time for a controlled spin-down from the current speed to stopped, in seconds. Tune this.
