@@ -36,7 +36,7 @@ public class TrixTeleop extends LinearOpMode {
     private BaseContinuousServo rightloader;
 
     private BasePowerMotor launcher;
-    private double launcherPower = 0.45;
+    private double launcherPower = 0.47;
 
     private BasePowerMotor intake;
 
