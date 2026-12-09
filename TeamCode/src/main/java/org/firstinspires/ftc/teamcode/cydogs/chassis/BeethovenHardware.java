@@ -97,7 +97,7 @@ public final class BeethovenHardware {
         public static final double MAX_TICKS_PER_SECOND = (MOTOR_RPM / 60) * MOTOR_TICKS_PER_REV;
 
         // Launch speed as a fraction of top speed, and the size of one D-pad adjustment
-        public static final double LAUNCH_PERCENT = 0.47;
+        public static final double LAUNCH_PERCENT = 0.46;
         public static final double LAUNCH_DISTANT_PERCENT = 0.48;
         public static final double NECTAR_LAUNCH_PERCENT = 0.47;
         public static final double PERCENT_STEP = 0.01;
