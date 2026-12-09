@@ -67,9 +67,9 @@ public abstract class Course1HT extends LinearOpMode {
     //private static final TagSight.Alliance ALLIANCE = TagSight.Alliance.RED;
     private final TagSight.Alliance alliance;
 
-
     // Turret: center = 180. 30° left of center (use 180.0 - 30.0 if left is the other way)
     private static final double TIP_LOOK_DEGREES = 180.0 + 30.0;
+
 
     // Poses (all shared poses are copied from Course 1, which is field-tuned)
     private final Pose Start = poseFactory.of(35.5, 9.8125, 270);
@@ -79,6 +79,9 @@ public abstract class Course1HT extends LinearOpMode {
     private final Pose GardenCollect = poseFactory.of(12.4, 9, 190); //y was 8.75, h 180
     private final Pose Shoot2 = poseFactory.of(38, 126.5, 118);
     private final Pose Shoot2Control1 = poseFactory.of(48, 96, 0);
+    private final Pose Shoot2Half1 = poseFactory.of(36, 96, 90);
+    private final Pose Shoot2Half2 = poseFactory.of(38, 126.5, 118);
+    private final Pose Shoot2Half2Control1 = poseFactory.of(54, 120, 0);
     private final Pose FlowerApproach = poseFactory.of(49, 115, 90);
     private final Pose FlowerCollect = poseFactory.of(49, 124.6, 90);
     private final Pose FlowerCollectShake = poseFactory.of(49.5, 125, 85);
@@ -106,6 +109,8 @@ public abstract class Course1HT extends LinearOpMode {
                 FlowerCollect.y() + (dy -1) / len * FLOWER_NUDGE_INCHES,
                 90);
     }
+
+
     // Paths
     public Path Shoot1() {
         return Paths.line(Start, Shoot1).linear(Start, Shoot1);
@@ -124,9 +129,15 @@ public abstract class Course1HT extends LinearOpMode {
     public Path Shoot2() {
         return Paths.curve(GardenCollect, Shoot2Control1, Shoot2).linear(GardenCollect, Shoot2);
     }
+    public Path Shoot2Half1() {
+        return Paths.line(GardenCollect, Shoot2Half1).linear(GardenCollect, Shoot2Half1);
+    }
+    public Path Shoot2Half2() {
+        return Paths.curve(Shoot2Half1, Shoot2Half2Control1, Shoot2Half2).linear(Shoot2Half1, Shoot2Half2);
+    }
 
     public Path FlowerApproach() {
-        return Paths.line(Shoot2, FlowerApproach).linear(Shoot2, FlowerApproach);
+        return Paths.line(Shoot2Half2, FlowerApproach).linear(Shoot2Half2, FlowerApproach);
     }
     public Path FlowerCollect() {
         return Paths.line(FlowerApproach, FlowerCollect)
@@ -146,7 +157,6 @@ public abstract class Course1HT extends LinearOpMode {
     public Path Shoot3() {
         return Paths.line(FlowerApproach, Shoot3).linear(FlowerApproach, Shoot3);
     }
-
     public Path NoTipPark() {
         return Paths.line(Shoot1, Shoot3).linear(Shoot1, Shoot3);
     }
@@ -156,12 +166,11 @@ public abstract class Course1HT extends LinearOpMode {
         //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
         return Paths.curve(Shoot3, ParkControl1, Park).linear(Shoot3, Park);
     }
-
     public Path ParkTip() {
         Pose Park = (PARK_SPOT == ParkSpot.A) ? ParkA : ParkB;
         Pose ParkControl1 = (PARK_SPOT == ParkSpot.A) ? ParkAControl1 : ParkBControl1;
         //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
-        return Paths.curve(Shoot2, ParkControl1, Park).linear(Shoot2, Park);
+        return Paths.curve(Shoot2Half2, ParkControl1, Park).linear(Shoot2Half2, Park);
     }
     // Tail B paths
     public Path GardenReverse() {
@@ -241,7 +250,9 @@ public abstract class Course1HT extends LinearOpMode {
     // ---------- TAIL A: tipped → finish normal route (same route as Course 1) ----------
     private Command tailA_HiveTipped() {
         return sequential(
-                follow(follower, Shoot2()),
+                //follow(follower, Shoot2()),
+                follow(follower, Shoot2Half1()),
+                follow(follower, Shoot2Half2()),
                 skills.turretStraight(),
                 skills.shootFourPollen(),
                 skills.emptyMagazineWhileDriving(),
@@ -256,7 +267,9 @@ public abstract class Course1HT extends LinearOpMode {
 
     private Command tailA_HiveTippedPARK() {
         return sequential(
-                follow(follower, Shoot2()),
+                //follow(follower, Shoot2()),
+                follow(follower, Shoot2Half1()),
+                follow(follower, Shoot2Half2()),
                 skills.turretStraight(),
                 follow(follower, ParkTip())
         );
@@ -330,17 +343,11 @@ public abstract class Course1HT extends LinearOpMode {
     }
 
     public Command autoRoutine() {
-        return sequential(
-                head(),
-                chooseTail()
-        );
+        return sequential(head(), chooseTail());
     }
 
     public Command autoRoutinePark()  {
-        return sequential(
-                head(),
-                chooseTailPARK()
-        );
+        return sequential(head(), chooseTailPARK());
     }
 
     @Override
@@ -378,7 +385,7 @@ public abstract class Course1HT extends LinearOpMode {
         else if (parkside == ParkSide.NONE) {
             PARK_SPOT = ParkSpot.A;
         }
-        if (tipParkChoice){
+        if (tipParkChoice) {
             schedule(autoRoutinePark());
         }
         else {
@@ -404,4 +411,5 @@ public abstract class Course1HT extends LinearOpMode {
             telemetry.update();
         }
     }
+
 }
