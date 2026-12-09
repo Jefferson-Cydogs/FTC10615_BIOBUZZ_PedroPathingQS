@@ -36,7 +36,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
  * Recommended order:
  *     F -> P -> D only if needed -> I only if needed
  */
-//@Disabled
+@Disabled
 @TeleOp(
         name = "Flywheel PIDF Tuner - Gamepad + Dashboard",
         group = "Tuning"
