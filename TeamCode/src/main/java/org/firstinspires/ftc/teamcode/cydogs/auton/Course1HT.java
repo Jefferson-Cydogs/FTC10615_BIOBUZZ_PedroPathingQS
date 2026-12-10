@@ -52,12 +52,12 @@ public abstract class Course1HT extends LinearOpMode {
     private static ParkSpot PARK_SPOT = ParkSpot.A;
 
     // Pause at the flower after collect so the intake can finish pulling balls in (tune on field)
-    private static final long FLOWER_COLLECT_WAIT_MS = 500;
+    private static final long FLOWER_COLLECT_WAIT_MS = 750;
     // How long into the second drive in before the feeder stops (ms)
     private static final long FEEDER_STOP_DELAY_MS = 500;
 
     // How long into the third drive in before the intake stops (ms). TUNE on the field.
-    private static final long INTAKE_STOP_DELAY_MS = 1000;
+    private static final long INTAKE_STOP_DELAY_MS = 1500;
 
     // How far each in-and-out pass at the flower backs up from FlowerCollect (inches
     private static final double FLOWER_NUDGE_INCHES = 4.0;
@@ -77,19 +77,17 @@ public abstract class Course1HT extends LinearOpMode {
     private final Pose GardenApproach = poseFactory.of(28, 9.25, 180); //y was 8.75
     private final Pose GardenApproachControl1 = poseFactory.of(35, 20, 0);
     private final Pose GardenCollect = poseFactory.of(12.4, 9, 190); //y was 8.75, h 180
-    private final Pose Shoot2 = poseFactory.of(38, 126.5, 118);
-    private final Pose Shoot2Control1 = poseFactory.of(48, 96, 0);
-    private final Pose Shoot2Half1 = poseFactory.of(36, 96, 90);
+    private final Pose Shoot2Half1 = poseFactory.of(36, 98, 90);
     private final Pose Shoot2Half2 = poseFactory.of(38, 126.5, 118);
     private final Pose Shoot2Half2Control1 = poseFactory.of(54, 120, 0);
     private final Pose FlowerApproach = poseFactory.of(49, 115, 90);
     private final Pose FlowerCollect = poseFactory.of(49, 124.6, 90);
     private final Pose FlowerCollectShake = poseFactory.of(49.5, 125, 85);
     private final Pose Shoot3 = poseFactory.of(38, 126.5, 118);
-    private final Pose ParkA = poseFactory.of(14, 120, 180);   // the current park pose
+    private final Pose ParkA = poseFactory.of(16, 120, 180);   // the current park pose
     private final Pose ParkAControl1 = poseFactory.of(48, 120, 0);
-    private final Pose ParkB = poseFactory.of(14, 92, 180);   // alternate coordinates
-    private final Pose ParkBControl1 = poseFactory.of(48, 90, 0);
+    private final Pose ParkB = poseFactory.of(16, 92, 180);   // alternate coordinates
+    private final Pose ParkBControl1 = poseFactory.of(50, 86, 0);
     // Tail B only: bend point for the long curve up the left side from Shoot1 to FlowerApproach
     private final Pose FlowerApproachBadControl1 = poseFactory.of(6, 72, 0);
     // FLOWER_NUDGE_INCHES back from FlowerCollect, along the line toward FlowerApproach
@@ -123,19 +121,12 @@ public abstract class Course1HT extends LinearOpMode {
                 .linear(GardenApproach, GardenCollect)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.3));
     }
-    public Path GardenNudgeBack() {
-        return Paths.line(GardenCollect, GardenApproach).linear(GardenCollect, GardenApproach);
-    }
-    public Path Shoot2() {
-        return Paths.curve(GardenCollect, Shoot2Control1, Shoot2).linear(GardenCollect, Shoot2);
-    }
     public Path Shoot2Half1() {
         return Paths.line(GardenCollect, Shoot2Half1).linear(GardenCollect, Shoot2Half1);
     }
     public Path Shoot2Half2() {
         return Paths.curve(Shoot2Half1, Shoot2Half2Control1, Shoot2Half2).linear(Shoot2Half1, Shoot2Half2);
     }
-
     public Path FlowerApproach() {
         return Paths.line(Shoot2Half2, FlowerApproach).linear(Shoot2Half2, FlowerApproach);
     }
@@ -163,14 +154,12 @@ public abstract class Course1HT extends LinearOpMode {
     public Path Park() {
         Pose Park = (PARK_SPOT == ParkSpot.A) ? ParkA : ParkB;
         Pose ParkControl1 = (PARK_SPOT == ParkSpot.A) ? ParkAControl1 : ParkBControl1;
-        //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
         return Paths.curve(Shoot3, ParkControl1, Park).linear(Shoot3, Park);
     }
     public Path ParkTip() {
         Pose Park = (PARK_SPOT == ParkSpot.A) ? ParkA : ParkB;
         Pose ParkControl1 = (PARK_SPOT == ParkSpot.A) ? ParkAControl1 : ParkBControl1;
-        //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
-        return Paths.curve(Shoot2Half2, ParkControl1, Park).linear(Shoot2Half2, Park);
+        return Paths.curve(Shoot2Half1, ParkControl1, Park).linear(Shoot2Half1, Park);
     }
     // Tail B paths
     public Path GardenReverse() {
@@ -238,6 +227,7 @@ public abstract class Course1HT extends LinearOpMode {
                 skills.startIntakeAndFeed(),
                 skills.stopFeedAfter(FEEDER_STOP_DELAY_MS),
                 //skills.startIntake(),
+                skills.turretAngleMoving(TIP_LOOK_DEGREES),
                 follow(follower, GardenCollect()),
                 //skills.stopIntakeAndFeed(),
                 //skills.stopIntake(),
@@ -264,12 +254,10 @@ public abstract class Course1HT extends LinearOpMode {
                 follow(follower, Park())
         );
     }
-
     private Command tailA_HiveTippedPARK() {
         return sequential(
                 //follow(follower, Shoot2()),
                 follow(follower, Shoot2Half1()),
-                follow(follower, Shoot2Half2()),
                 skills.turretStraight(),
                 follow(follower, ParkTip())
         );
@@ -301,7 +289,6 @@ public abstract class Course1HT extends LinearOpMode {
                 )
         );
     }
-
     private Command tailB_NoTipPARK() {
         return sequential(
                 skills.turretStraight(),
@@ -329,7 +316,6 @@ public abstract class Course1HT extends LinearOpMode {
                 })
                 .setDone(() -> true);
     }
-
     private Command chooseTailPARK() {
         return Command.build()
                 .setStart(() -> {
