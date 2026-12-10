@@ -52,7 +52,7 @@ public class AutoSkills {
     /** Wait long enough for LoaderServo.Update() to finish LaunchOnce. */
     private static final long POP_MS = (long) (BeethovenHardware.Loader.LAUNCH_HOLD_SECONDS * 1000.0) + 100;
     /** How long to watch after a preset aim (ms). Lock = no tip. */
-    private static final long TIP_WATCH_MS = 2000;
+    private static final long TIP_WATCH_MS = 1000;
     /** How long to SEARCH full sweep when no preset (ms). Tune so turret can cover range. */
     private static final long TIP_SEARCH_MS = 6000;
     private static final long FEED_TIMEOUT_MS = 1500;
@@ -583,6 +583,12 @@ public class AutoSkills {
     }
     public Command turretAngle(Double presetAngle) {
         return instant(() -> aimAngle(presetAngle));
+    }
+
+    public Command turretAngleMoving (Double presetAngle) {
+        return sequential(
+         instant(() -> aimAngle(presetAngle))
+        );
     }
 
     public Command flowerRampUp() {
