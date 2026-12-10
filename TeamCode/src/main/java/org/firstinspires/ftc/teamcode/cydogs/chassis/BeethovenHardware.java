@@ -263,7 +263,7 @@ public final class BeethovenHardware {
         public static final String NAME = "Webcam 1";
 
         public static final int FRAME_WIDTH = 1280;
-        public static final int FRAME_HEIGHT = 800;
+        public static final int FRAME_HEIGHT = 720;
     }
 
     /** Color/distance sensors that identify the elements in the magazine (FlingyMag.java). */
