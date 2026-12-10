@@ -72,7 +72,7 @@ public abstract class Course3HT extends LinearOpMode {
         this.alliance = alliance;
     }
 
-    private static final long FLOWER_COLLECT_WAIT_MS = 500;
+    private static final long FLOWER_COLLECT_WAIT_MS = 750;
     // How long into the second drive in before the feeder stops (ms)
     private static final long FEEDER_STOP_DELAY_MS = 500;
     // How long into the third drive in before the intake stops (ms). TUNE on the field.
@@ -91,9 +91,8 @@ public abstract class Course3HT extends LinearOpMode {
     // --- Poses (shared poses copied from Course 1, which is field-tuned) ---
     // -------------------------------------------------------------------------
     private final Pose start = poseFactory.of(35.5, 130.5, 90);
-    private final Pose shoot1 = poseFactory.of(28.5, 126.5, 125);
+    private final Pose shoot1 = poseFactory.of(38, 126.5, 118);
     private final Pose shoot3 = poseFactory.of(10, 129, 90);//Shoot from corner
-
     // Tail A: far flower (Course 1)
     private final Pose FlowerApproach = poseFactory.of(49, 115, 90);
     private final Pose FlowerCollect = poseFactory.of(49, 124.5, 90);
@@ -109,10 +108,8 @@ public abstract class Course3HT extends LinearOpMode {
                 90
         );
     }
-    private final Pose park = poseFactory.of(12, 120, 0);
     // Tail B: Course 1 route in reverse
     private final Pose shoot2 = poseFactory.of(28.5, 15, 239);
-
     private final Pose ParkA = poseFactory.of(12, 120, 0);   // the current park pose
     private final Pose ParkAControl1 = poseFactory.of(48, 120, 0);
     private final Pose ParkB = poseFactory.of(12, 94.5, 0);   // alternate coordinates
@@ -159,36 +156,24 @@ public abstract class Course3HT extends LinearOpMode {
     public Path PostFlowerCornerShoot() {
         return Paths.line(FlowerApproach, shoot3).linear(FlowerApproach, shoot3);
     }
-
     // Tail B (Course 1's route to the far side, driven in reverse)
     /** Far shoot pose → half-way point (reverse of Course 1's Shoot2Half2). */
     public Path shoot2() {
         return Paths.line(shoot1, shoot2).linear(shoot1, shoot2);
     }
-    public Path parkTailAold() {
-        return Paths.line(shoot1, park).linear(shoot1, park);
-    }
-    public Path parkTailBold() {
-        return Paths.line(shoot2, park).linear(shoot2, park);
-    }
-
     public Path parkTailA() {
         Pose Park = (PARK_SPOT == ParkSpot.A) ? ParkA : ParkB;
         Pose ParkControl1 = (PARK_SPOT == ParkSpot.A) ? ParkAControl1 : ParkBControl1;
-        //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
         return Paths.curve(shoot1, ParkControl1, Park).linear(shoot1, Park);
     }
-
     public Path parkTailB() {
         Pose Park = (PARK_SPOT == ParkSpot.A) ? ParkA : ParkB;
         Pose ParkControl1 = (PARK_SPOT == ParkSpot.A) ? ParkAControl1 : ParkBControl1;
-        //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
         return Paths.curve(shoot2, ParkControl1, Park).linear(shoot2, Park);
     }
     public Path parkCorner() {
         Pose Park = (PARK_SPOT == ParkSpot.A) ? ParkA : ParkB;
         Pose ParkControl1 = (PARK_SPOT == ParkSpot.A) ? ParkAControl1 : ParkBControl1;
-        //return Paths.line(Shoot3, Park).linear(Shoot3, Park);
         return Paths.curve(shoot3, ParkControl1, Park).linear(shoot3, Park);
     }
 
@@ -245,7 +230,6 @@ public abstract class Course3HT extends LinearOpMode {
                 follow(follower, parkTailA())
         );
     }
-
     private Command tailA_partnerTippedCornerShot() {
         return sequential(
                 skills.turretStraight(),
@@ -262,7 +246,6 @@ public abstract class Course3HT extends LinearOpMode {
                 follow(follower, parkCorner())
         );
     }
-
     /**
      * Tail B — partner never tipped: go to their side and shoot our preloaded 4
      * (enough to tip the first hive), then park.
