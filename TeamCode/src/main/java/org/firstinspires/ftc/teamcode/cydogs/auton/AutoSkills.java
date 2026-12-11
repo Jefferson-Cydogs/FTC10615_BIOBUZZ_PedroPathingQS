@@ -342,7 +342,7 @@ public class AutoSkills {
         return sequential(
                 instant(() -> launcher.StartLauncher()),
                 openGate(),
-                waitMs(100),
+                waitMs(600),
                 waitLauncherReady(),
 
                 // Ball 1 — already at the popper
