@@ -51,9 +51,9 @@ public abstract class Course9HT extends LinearOpMode {
     private static final long FLOWER_COLLECT_WAIT_MS = 750;
     private static final long FEEDER_STOP_DELAY_MS = 500;
     private static final long INTAKE_STOP_DELAY_MS = 1500;
-    private static final long PARTNER_TIMEOUT_MS = 7000;
+    private static final long PARTNER_TIMEOUT_MS = 3000;
     private static final double FLOWER_NUDGE_INCHES = 4.0;
-    private static final double TIP_LOOK_DEGREES = 180.0 + 30.0;
+    private static final double TIP_LOOK_DEGREES = 180.0;
 
     // Shared with Course 1
     private final Pose Start = poseFactory.of(35.5, 9.8125, 270);
@@ -63,9 +63,9 @@ public abstract class Course9HT extends LinearOpMode {
     private final Pose GardenCollect = poseFactory.of(12.4, 9, 190);
 
     // Near flower
-    private final Pose FlowerCollect = poseFactory.of(16.45, 48, 180);
-    private final Pose FlowerApproach = poseFactory.of(20, 36, 180);
-    private final Pose FlowerCollectShake = poseFactory.of(16.45, 49, 175);
+    private final Pose FlowerCollect = poseFactory.of(17, 48, 180);
+    private final Pose FlowerApproach = poseFactory.of(22, 48, 180);
+    private final Pose FlowerCollectShake = poseFactory.of(17.5, 48.4, 175);
 
     private final Pose ParkA = poseFactory.of(16, 120, 180);
     private final Pose ParkAControl1 = poseFactory.of(48, 120, 0);
