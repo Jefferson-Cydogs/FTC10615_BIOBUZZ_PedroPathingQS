@@ -77,7 +77,7 @@ public abstract class Course1HT extends LinearOpMode {
     private final Pose GardenApproach = poseFactory.of(28, 9.25, 180); //y was 8.75
     private final Pose GardenApproachControl1 = poseFactory.of(35, 20, 0);
     private final Pose GardenCollect = poseFactory.of(12.4, 9, 190); //y was 8.75, h 180
-    private final Pose Shoot2Half1 = poseFactory.of(36, 98, 90);
+    private final Pose Shoot2Half1 = poseFactory.of(36, 103, 90);
     private final Pose Shoot2Half2 = poseFactory.of(38, 126.5, 118);
     private final Pose Shoot2Half2Control1 = poseFactory.of(54, 120, 0);
     private final Pose FlowerApproach = poseFactory.of(49, 115, 90);
