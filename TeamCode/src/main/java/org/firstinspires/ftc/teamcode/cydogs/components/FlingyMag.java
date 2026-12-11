@@ -298,9 +298,9 @@ public class FlingyMag {
         switch (result) {
             case ERROR: countLed1.setRed();   countLed2.setRed();   break;
             case 1:     countLed1.setWhite();  countLed2.setOff();   break;
-            case 2:     countLed1.setBlue(); countLed2.setOff();   break;
-            case 3:     countLed1.setBlue(); countLed2.setWhite();  break;
-            case 4:     countLed1.setBlue(); countLed2.setBlue(); break;
+            case 2:     countLed1.setGreen(); countLed2.setOff();   break;
+            case 3:     countLed1.setGreen(); countLed2.setWhite();  break;
+            case 4:     countLed1.setGreen(); countLed2.setGreen(); break;
             default:    countLed1.setOff();   countLed2.setOff();   break;   // 0 pollen
         }
     }
