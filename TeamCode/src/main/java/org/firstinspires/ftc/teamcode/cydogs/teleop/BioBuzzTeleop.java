@@ -267,7 +267,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
             myTurret.preset(208);
         }
         else if(gamepad1.crossWasPressed()) {
-            myTurret.search3();
+            myTurret.search4();
         }
 
     }
@@ -322,7 +322,7 @@ public abstract class BioBuzzTeleop extends LinearOpMode {
         } else if (gamepad2.ps) {
             myTurret.preset(BeethovenHardware.Turret.STRAIGHT_DEGREES);
         } else if(gamepad2.squareWasPressed()) {
-            myTurret.search3();
+            myTurret.search4();
         }
 
         // ----- Shoot: one push of circle opens the gate; manageShot() fires once it is open -----

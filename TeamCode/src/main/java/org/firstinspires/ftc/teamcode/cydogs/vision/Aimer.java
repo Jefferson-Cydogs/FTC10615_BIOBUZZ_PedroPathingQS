@@ -26,7 +26,8 @@ public class Aimer {
         TRACK,
         SEARCH,
         SEARCH2,
-        SEARCH3
+        SEARCH3,
+        SEARCH4
     }
 
     // How close to center counts as locked (degrees of bearing)
@@ -126,6 +127,47 @@ public class Aimer {
     private boolean s3PoseKnown = false;
     private double s3RobotX = 0, s3RobotY = 0, s3RobotHeadingRad = 0;
     private double s3AnchorX = 0, s3AnchorY = 0, s3AnchorHeadingRad = 0;
+
+    // =====================================================================================
+    // SEARCH4: lock and hold, but still center if we can see the tag.
+    //   SWEEP  → see a tag → PAUSE (stop; that frame was taken while the turret was moving)
+    //   PAUSE  → aim ONCE at (turret angle + bearing) using the freshest still frame
+    //   SETTLE → ignore the camera while the servo moves / stale frames flush
+    //   HOLD   → turret stays put.
+    //              tag visible + centered   → stay, refresh anchor pose (LOCKED)
+    //              tag visible + off center → if it stays off for S4_OFF_MS, aim once again
+    //              tag not visible          → stay put (ghost). Only SWEEP if the robot
+    //                                         turned/moved a lot since the last sighting.
+    // =====================================================================================
+
+    /** Hold still this long after first seeing a tag during the sweep. */
+    private static final long S4_PAUSE_MS = 150;
+    /** After any aim, ignore the camera this long (servo travel + stale frames). */
+    private static final long S4_SETTLE_MS = 200;
+    /** In HOLD, the tag must be off center continuously this long before we re-aim.
+     *  Stops one noisy frame from moving the turret. */
+    private static final long S4_OFF_MS = 150;
+    /** Robot turned more than this since the last sighting = ghost is stale → sweep. */
+    private static final double S4_TURNED_DEG = 20.0;
+    /** Robot drove more than this since the last sighting = ghost is stale → sweep.
+     *  Set very large (e.g. 999) if you only care about orientation. */
+    private static final double S4_MOVED_IN = 12.0;
+
+    private enum Search4State { SWEEP, PAUSE, SETTLE, HOLD }
+
+    private Search4State s4State = Search4State.SWEEP;
+    private long s4StateStartMs = 0;
+    /** +1 = same as TRACK. Flips itself if an aim clearly makes the bearing worse. */
+    private double s4Sign = 1.0;
+    private double s4Bearing = 999;          // newest trusted bearing (999 = none yet)
+    private double s4BearingBeforeAim = 0;
+    private boolean s4CheckSign = false;
+    private long s4OffSinceMs = 0;
+    private long s4LastSeenMs = 0;
+
+    private boolean s4PoseKnown = false;
+    private double s4RobotX = 0, s4RobotY = 0, s4RobotHeadingRad = 0;
+    private double s4AnchorX = 0, s4AnchorY = 0, s4AnchorHeadingRad = 0;
 
     private Search2State s2State = Search2State.SWEEP;
     private long s2StateStartMs = 0;
@@ -246,6 +288,25 @@ public class Aimer {
     }
 
     /**
+     * SEARCH4 — lock and hold, but still center if we can see the tag.
+     * Call updateRobotPose(...) every loop BEFORE update(), or it will never re-sweep.
+     */
+    public void search4() {
+        mode = Mode.SEARCH4;
+        s4LastSeenMs = 0;
+        s4Bearing = 999;
+        s4OffSinceMs = 0;
+        s4CheckSign = false;
+        applyCameraForMode();
+        s4Enter(Search4State.SWEEP);
+    }
+
+    /** For telemetry: SWEEP / PAUSE / SETTLE / HOLD. */
+    public String getSearch4State() {
+        return s4State.toString();
+    }
+
+    /**
      * Optional. Call every loop with the robot's pose (Pinpoint) BEFORE update().
      * Only the CHANGE in pose matters, so any starting pose is fine.
      */
@@ -260,6 +321,12 @@ public class Aimer {
         s3RobotY = yInches;
         s3RobotHeadingRad = headingRadians;
         s3PoseKnown = true;
+
+        // SEARCH4
+        s4RobotX = xInches;
+        s4RobotY = yInches;
+        s4RobotHeadingRad = headingRadians;
+        s4PoseKnown = true;
     }
 
     private double s2MovedInches() {
@@ -301,7 +368,8 @@ public class Aimer {
         }
 
         if (mode == Mode.TRACK || mode == Mode.SEARCH
-                || mode == Mode.SEARCH2 || mode == Mode.SEARCH3) {
+                || mode == Mode.SEARCH2 || mode == Mode.SEARCH3
+                || mode == Mode.SEARCH4) {
             eyes.openCamera();
         } else {
             eyes.stopCamera();
@@ -353,8 +421,12 @@ public class Aimer {
                 updateSearch2();
                 break;
 
-                case SEARCH3:
+            case SEARCH3:
                 updateSearch3();
+                break;
+
+            case SEARCH4:
+                updateSearch4();
                 break;
         }
     }
@@ -377,6 +449,14 @@ public class Aimer {
             return s3State == Search3State.HOLD
                     && s3LastSeenMs > 0
                     && !s3RobotMovedALot();
+        }
+        if (mode == Mode.SEARCH4) {
+            // Last real reading was centered and the robot hasn't really moved since.
+            // A missed frame keeps the lock (ghost); an off-center frame drops it.
+            return s4State == Search4State.HOLD
+                    && s4LastSeenMs > 0
+                    && Math.abs(s4Bearing) <= LOCK_TOL_DEG
+                    && !s4RobotMovedALot();
         }
         return eyes.hasTarget && Math.abs(eyes.bearingDegrees) <= LOCK_TOL_DEG;
     }
@@ -640,6 +720,113 @@ public class Aimer {
                 // Only search again if the robot moved/turned a lot.
                 if (s3RobotMovedALot()) {
                     s3Enter(Search3State.SWEEP);
+                }
+                break;
+        }
+    }
+
+    // ---------------------------------- SEARCH4 ----------------------------------
+
+    private void s4Enter(Search4State next) {
+        s4State = next;
+        s4StateStartMs = System.currentTimeMillis();
+    }
+
+    private void s4SetAnchor() {
+        s4AnchorX = s4RobotX;
+        s4AnchorY = s4RobotY;
+        s4AnchorHeadingRad = s4RobotHeadingRad;
+    }
+
+    private double s4TurnedDegrees() {
+        double d = Math.toDegrees(s4RobotHeadingRad - s4AnchorHeadingRad);
+        return ((d + 180) % 360 + 360) % 360 - 180;
+    }
+
+    private boolean s4RobotMovedALot() {
+        if (!s4PoseKnown) {
+            return false; // no pose feed → never re-sweep on its own
+        }
+        double moved = Math.hypot(s4RobotX - s4AnchorX, s4RobotY - s4AnchorY);
+        return moved > S4_MOVED_IN || Math.abs(s4TurnedDegrees()) > S4_TURNED_DEG;
+    }
+
+    /** One move to center the tag, then wait for the servo and camera to catch up. */
+    private void s4AimAt(double bearing, long now) {
+        s4BearingBeforeAim = bearing;
+        s4CheckSign = true;
+        s4LastSeenMs = now;
+        s4SetAnchor();
+        turret.setTurretDegrees(turret.getTurretDegrees() + s4Sign * bearing);
+        s4Enter(Search4State.SETTLE);
+    }
+
+    private void updateSearch4() {
+        long now = System.currentTimeMillis();
+        long inState = now - s4StateStartMs;
+
+        switch (s4State) {
+
+            case SWEEP:
+                if (eyes.hasTarget) {
+                    s4Bearing = eyes.bearingDegrees;
+                    s4Enter(Search4State.PAUSE);       // stop moving; don't aim from a moving frame
+                } else {
+                    if (turret.isAtMax()) {
+                        searchDirection = -1.0;
+                    } else if (turret.isAtMin()) {
+                        searchDirection = 1.0;
+                    }
+                    turret.nudgeByDegrees(searchDirection * SEARCH_STEP_DEG);
+                }
+                break;
+
+            case PAUSE:
+                if (eyes.hasTarget) {
+                    s4Bearing = eyes.bearingDegrees;   // keep the newest still frame
+                }
+                if (inState >= S4_PAUSE_MS) {
+                    s4AimAt(s4Bearing, now);
+                }
+                break;
+
+            case SETTLE:
+                if (inState >= S4_SETTLE_MS) {
+                    s4OffSinceMs = 0;
+                    s4Enter(Search4State.HOLD);
+                }
+                break;
+
+            case HOLD:
+                if (eyes.hasTarget) {
+                    double b = eyes.bearingDegrees;
+                    s4Bearing = b;
+                    s4LastSeenMs = now;
+                    s4SetAnchor();                     // "moved a lot" measured from last sighting
+
+                    // First fresh frame after an aim: if it got clearly worse, the sign is wrong.
+                    if (s4CheckSign) {
+                        s4CheckSign = false;
+                        if (Math.abs(b) > LOCK_TOL_DEG
+                                && Math.abs(b) > Math.abs(s4BearingBeforeAim) * 1.2) {
+                            s4Sign = -s4Sign;
+                        }
+                    }
+
+                    if (Math.abs(b) <= LOCK_TOL_DEG) {
+                        s4OffSinceMs = 0;              // centered: stay still
+                    } else if (s4OffSinceMs == 0) {
+                        s4OffSinceMs = now;            // start the off-center timer
+                    } else if (now - s4OffSinceMs >= S4_OFF_MS) {
+                        s4AimAt(b, now);               // consistently off center: aim once
+                    }
+                } else {
+                    s4OffSinceMs = 0;
+                    // Tag hidden (ball, robot, glare): hold the ghost.
+                    // Only search again if the robot turned/moved a lot.
+                    if (s4RobotMovedALot()) {
+                        s4Enter(Search4State.SWEEP);
+                    }
                 }
                 break;
         }
